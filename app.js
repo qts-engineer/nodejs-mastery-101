@@ -1,15 +1,34 @@
 // work with file system
-const { readFileSync, writeFileSync } = require('fs');
+const { readFile, writeFile } = require('fs');
 
-// read data from a file
-const first = readFileSync('./content/first.txt', 'utf-8');
-const second = readFileSync('./content/second.txt', 'utf-8');
+// read file
+readFile('./content/first.txt', 'utf8', (err, result) => {
+  if (err) {
+    console.log(err);
+    return;
+  }
 
-console.log(first, second);
+  const firstText = result;
 
-// create a new file with specified data
-writeFileSync(
-  './content/result-sync.txt',
-  `Here is the specified text - ${first} and ${second}`,
-  { flag: 'a' }
-);
+  readFile('./content/second.txt', 'utf8', (e, res) => {
+    if (e) {
+      console.log(e);
+      return;
+    }
+
+    const secondText = res;
+
+    // create new file with data
+    writeFile(
+      './content/result-async.txt',
+      `Here is the specified text - ${firstText} and ${secondText}`,
+      (err, result) => {
+        if (err) {
+          console.log(err);
+          return;
+        }
+        console.log(result);
+      }
+    );
+  });
+});
