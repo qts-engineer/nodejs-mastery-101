@@ -1,24 +1,22 @@
 const express = require('express');
 const app = express();
 const logger = require('./logger');
+const authorize = require('./authorize');
 
 /**
- *# app.use
- * calls logger middleware for all of the routes
- * order matters (if its below about route, it wont work for the about and ones above about)
- * we can also provide path to be specific about which routes
- * accessible to any routes after `/api` (called base)
- * `/api/products` | `/api/items` | `/api/items/hero/3/about`
+ *# using mulitple middlewares at once
+ * simply put them in an array
+ * will be executed in same order
  */
 
-// app.use(logger);
-app.use('/api', logger);
+app.use([logger, authorize]);
 
 app.get('/', (req, res) => {
   res.send(`<h1>Home</h1>`);
 });
 
 app.get('/about', (req, res) => {
+  console.log(req.user);
   res.send(`<h1>About</h1>`);
 });
 
