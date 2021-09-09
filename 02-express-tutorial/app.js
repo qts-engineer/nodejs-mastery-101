@@ -1,31 +1,33 @@
 const express = require('express');
 const app = express();
+const logger = require('./logger');
 
 /**
- * # Middleware
- * req => middleware => res
- * has access to both req and res
- * express will supply the req & res to our middleware func automatically
- * it will also supply next
+ *# app.use
+ * calls logger middleware for all of the routes
+ * order matters (if its below about route, it wont work for the about and ones above about)
+ * we can also provide path to be specific about which routes
+ * accessible to any routes after `/api` (called base)
+ * `/api/products` | `/api/items` | `/api/items/hero/3/about`
  */
 
-const logger = (req, res, next) => {
-  const method = req.method;
-  const url = req.url;
-  const time = new Date().getFullYear();
+// app.use(logger);
+app.use('/api', logger);
 
-  console.log(method, url, time);
-
-  // we much past it on to the next middleware unless we send the response directly in middleware ourself
-  next();
-};
-
-app.get('/', logger, (req, res) => {
+app.get('/', (req, res) => {
   res.send(`<h1>Home</h1>`);
 });
 
-app.get('/about', logger, (req, res) => {
+app.get('/about', (req, res) => {
   res.send(`<h1>About</h1>`);
+});
+
+app.get('/api/products', (req, res) => {
+  res.send(`<h1>Products</h1>`);
+});
+
+app.get('/api/items', (req, res) => {
+  res.send(`<h1>Items</h1>`);
 });
 
 //* PORT
