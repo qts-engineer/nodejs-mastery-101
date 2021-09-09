@@ -6,33 +6,35 @@ app.get('/', (req, res) => {
   res.send('<h1>HomePage</h1><a href="/api/products">products</a>');
 });
 
-// get only the specific properties
-app.get('/api/products', (req, res) => {
-  const newProducts = products.map((product) => {
-    const { id, name, image } = product;
-    return { id, name, image };
-  });
+// * QUERY STRINGS
 
-  res.json(newProducts);
-});
+app.get('/api/v1/query', (req, res) => {
+  // get queries from url
+  const { search, limit } = req.query;
 
-// get a specfic product
-app.get('/api/products/:productID', (req, res) => {
-  // get specific product id (whatever is in the url as unique identifier gets equalled to the placeholder above)
-  const { productID } = req.params;
+  // by default, all products
+  let sortedProducts = [...products];
 
-  // find product
-  const singleProduct = products.find(
-    (product) => product.id === Number(productID)
-  );
-
-  // check if project exists
-  if (!singleProduct) {
-    res.status(404).send('Product Not Found :/');
+  // get product started with specified elements
+  if (search) {
+    sortedProducts = sortedProducts.filter((product) =>
+      product.name.startsWith(search)
+    );
   }
 
-  // send it
-  res.json(singleProduct);
+  // limit the no. of products
+  if (limit) {
+    sortedProducts = sortedProducts.slice(0, Number(limit));
+  }
+
+  // if no. filtered products found
+  if (sortedProducts.length === 0) {
+    // res.status(200).send('No products matched your search');
+    return res.status(200).json({ success: true, data: [] });
+  }
+
+  // send items
+  return res.status(200).json(sortedProducts);
 });
 
 // PORT
