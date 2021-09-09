@@ -1,37 +1,22 @@
-// get express
 const express = require('express');
-
-// invoke it
+const path = require('path');
 const app = express();
 
-// what to do when user performs a get req to our page
+// get all resources at once
+// (we need to put all our static resources in public directory now) - static assets are the ones servers doesnt have to change like images, styles, js and all
+// (we could also do it directly with navbar app but we follow the convention here)
+// app.use is for setting up middleware (express.static is a built-in middleware)
+app.use(express.static('./public'));
 
-// -HOME PAGE
 app.get('/', (req, res) => {
-  // send data back to user
-  res.status(200).send('Welcome to Home Page!!!');
+  res.sendFile(path.resolve(__dirname, './navbar-app/index.html'));
 });
 
-// -ABOUT PAGE
-app.get('/about', (req, res) => {
-  res.status(200).send('About Page');
-});
-
-// -ERROR PAGE (app.all listens for any and all type of requests)
 app.all('*', (req, res) => {
-  res.status(404).send(`<h1>This page does not exist.</h1>`); // by default it will take 200 since we are sending custom response
+  res.status(404).send('resource not found');
 });
 
-// listen to specific port
+// PORT
 app.listen(5000, () => {
   console.log(`Server is listening at port 5000...`);
 });
-
-//# MAIN METHODS
-// app.get
-// app.post
-// app.put
-// app.delete
-// app.all
-// app.use
-// app.listen
