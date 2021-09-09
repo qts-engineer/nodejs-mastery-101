@@ -1,59 +1,37 @@
-const http = require('http');
-const { readFileSync } = require('fs');
+// get express
+const express = require('express');
 
-// ! this example wont be suiatable if we have 10s and 100s of resources to serve the user and thats why we use something like express js
+// invoke it
+const app = express();
 
-// get contents from all files
-const homePage = readFileSync('./navbar-app/index.html');
-const homeStyles = readFileSync('./navbar-app/styles.css');
-const homeImage = readFileSync('./navbar-app/logo.svg');
-const homeLogic = readFileSync('./navbar-app/browser-app.js');
+// what to do when user performs a get req to our page
 
-const server = http.createServer((req, res) => {
-  const url = req.url;
-
-  // -HOME PAGE
-  if (url === '/') {
-    // pass the headers
-    res.writeHead(200, { 'content-type': 'text/html' });
-    // pass the data for homepage
-    res.write(homePage);
-  }
-
-  // -ABOUT PAGE
-  else if (url === '/about') {
-    res.writeHead(200, { 'content-type': 'text/html' });
-    res.write(`<h1>About Page</h1>`);
-  }
-
-  // -CSS
-  else if (url === '/styles.css') {
-    res.writeHead(200, { 'content-type': 'text/css' });
-    res.write(homeStyles);
-  }
-
-  // -LOGO
-  else if (url === '/logo.svg') {
-    res.writeHead(200, { 'content-type': 'image/svg+xml' });
-    res.write(homeImage);
-  }
-
-  // -LOGIC
-  else if (url === '/browser-app.js') {
-    res.writeHead(200, { 'content-type': 'text/javascript' });
-    res.write(homeLogic);
-  }
-
-  // -ERROR PAGE
-  else {
-    res.writeHead(404, { 'content-type': 'text/html' });
-    res.write(`<h1>Page Not Found :/</h1>`);
-  }
-
-  // must have to res.end() to tell the server we're done sending the response
-  res.end();
+// -HOME PAGE
+app.get('/', (req, res) => {
+  // send data back to user
+  res.status(200).send('Welcome to Home Page!!!');
 });
 
-// for server to run we need to specify the port
-// we have specific ports for specific things
-server.listen(5000);
+// -ABOUT PAGE
+app.get('/about', (req, res) => {
+  res.status(200).send('About Page');
+});
+
+// -ERROR PAGE (app.all listens for any and all type of requests)
+app.all('*', (req, res) => {
+  res.status(404).send(`<h1>This page does not exist.</h1>`); // by default it will take 200 since we are sending custom response
+});
+
+// listen to specific port
+app.listen(5000, () => {
+  console.log(`Server is listening at port 5000...`);
+});
+
+//# MAIN METHODS
+// app.get
+// app.post
+// app.put
+// app.delete
+// app.all
+// app.use
+// app.listen
