@@ -12,11 +12,39 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
 /**
- * # POST Method
- * used to send some data to the server
- * same url but diffrent method are different things
+ * # PUT Method
+ * used to edit/updae some data
+ * we use route param to target specific item [convention]
  */
 
+app.put('/api/people/:id', (req, res) => {
+  // get item id
+  const { id } = req.params;
+  // get item current value
+  const { name } = req.body;
+
+  // find right person
+  const person = people.find((person) => person.id === Number(id));
+
+  // handle error
+  if (!person) {
+    return res
+      .status(404)
+      .json({ success: false, msg: 'person does not exist ' });
+  }
+
+  // update data
+  const newPeople = people.map((person) => {
+    if (person.id === Number(id)) {
+      person.name = name;
+    }
+    return person;
+  });
+
+  res.status(200).json({ success: true, data: newPeople });
+});
+
+// -post
 app.post('/api/people', (req, res) => {
   const { name } = req.body;
 
@@ -29,6 +57,7 @@ app.post('/api/people', (req, res) => {
   res.status(201).json({ success: true, person: name });
 });
 
+// -get
 app.get('/api/people', (req, res) => {
   res.status(200).json({ success: true, data: people });
 });
