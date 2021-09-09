@@ -17,8 +17,21 @@ app.get('/api/products', (req, res) => {
 });
 
 // get a specfic product
-app.get('/api/products/1', (req, res) => {
-  const singleProduct = products.find((product) => product.id === 1);
+app.get('/api/products/:productID', (req, res) => {
+  // get specific product id (whatever is in the url as unique identifier gets equalled to the placeholder above)
+  const { productID } = req.params;
+
+  // find product
+  const singleProduct = products.find(
+    (product) => product.id === Number(productID)
+  );
+
+  // check if project exists
+  if (!singleProduct) {
+    res.status(404).send('Product Not Found :/');
+  }
+
+  // send it
   res.json(singleProduct);
 });
 
